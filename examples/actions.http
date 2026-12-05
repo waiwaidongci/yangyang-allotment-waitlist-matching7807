@@ -15,3 +15,34 @@ Content-Type: application/json
   "garden": "Sparrow",
   "hold_minutes": 10
 }
+
+###
+
+POST {{base}}/v1/actions/swap-consent
+Content-Type: application/json
+
+{
+  "application": "A",
+  "now": 110,
+  "targets": ["S2"]
+}
+
+###
+
+POST {{base}}/v1/actions/swap-plan
+Content-Type: application/json
+
+{
+  "garden": "Sparrow"
+}
+
+###
+
+POST {{base}}/v1/actions/swap-settle
+Content-Type: application/json
+
+{
+  "settlement": "settle-1",
+  "garden": "Sparrow",
+  "now": 120
+}

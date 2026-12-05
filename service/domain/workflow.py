@@ -1,9 +1,10 @@
 """Allotment operator actions and applicant decisions."""
-from . import applications, invitations, matching, plots, policies
+from . import applications, invitations, matching, plots, policies, swaps
 
 
 def configure(db):
-    for statement in plots.DDL + applications.DDL + policies.DDL + matching.DDL + invitations.DDL:
+    for statement in (plots.DDL + applications.DDL + policies.DDL + matching.DDL
+                      + invitations.DDL + swaps.DDL):
         db.execute(statement)
 
 
@@ -104,7 +105,11 @@ def withdraw(db, data):
         invitations.invalidate_stale(db, clock(data))
     elif person.state == "housed":
         allocation = db.execute("SELECT plot,offer FROM occupier WHERE applicant=?", (person.id,)).fetchone()
-        if allocation is None or data.get("invitation") != allocation["offer"]:
+        if allocation is None:
+            raise ValueError("Allocation reference is required to close an occupied plot")
+        reference = next((data[key] for key in ("invitation", "credential", "offer")
+                          if key in data), None)
+        if reference != allocation["offer"]:
             raise ValueError("Allocation reference is required to close an occupied plot")
         plots.release(db, allocation["plot"], allocation["offer"])
         result = applications.change_state(db, person.id, "housed", "withdrawn")
@@ -149,4 +154,12 @@ ACTIONS = {
     "match-explanation": match_explanation, "withdraw": withdraw,
     "plot-changes": changes, "wait-bands": bands, "inbox": inbox,
     "compare-rounds": compare_rounds, "pair-check": pair_check,
+    "swap-consent": swaps.consent, "swap-settle": swaps.settlement,
+    "swap-plan": swaps.preview, "swap-settlements": swaps.settlements,
+    "swap-credential": swaps.read_credential,
 }
+
+# Replay-safe actions may cache a response for a retried request identifier.
+# Settlement is also deduplicated by its own identifier, so retries never
+# transfer twice even without an Idempotency-Key.
+REPLAY_ACTIONS = {"swap-settle"}

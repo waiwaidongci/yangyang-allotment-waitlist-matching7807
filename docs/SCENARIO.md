@@ -18,3 +18,5 @@
 | 12 | `match-round` | offered_applicants |
 | 13 | `respond` | state, plot |
 | 14 | `waitlist` | waiting |
+
+换地预排与交割见 [换地演示](SWAP.md)。

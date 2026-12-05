@@ -1,0 +1,197 @@
+[
+  {
+    "action": "publish-policy",
+    "data": {
+      "garden": "Sparrow",
+      "hold_minutes": 1000
+    },
+    "expect": {
+      "version": 1
+    }
+  },
+  {
+    "action": "publish-plot",
+    "data": {
+      "plot": "S1",
+      "garden": "Sparrow",
+      "zone": "river",
+      "area": 20
+    },
+    "expect": {
+      "generation": 1
+    }
+  },
+  {
+    "action": "publish-plot",
+    "data": {
+      "plot": "S2",
+      "garden": "Sparrow",
+      "zone": "river",
+      "area": 20
+    },
+    "expect": {
+      "generation": 1
+    }
+  },
+  {
+    "action": "publish-plot",
+    "data": {
+      "plot": "S3",
+      "garden": "Sparrow",
+      "zone": "river",
+      "area": 20
+    },
+    "expect": {
+      "generation": 1
+    }
+  },
+  {
+    "action": "enroll",
+    "data": {
+      "applications": [
+        {"application": "A", "garden": "Sparrow", "household": "H-A", "entered": 10},
+        {"application": "B", "garden": "Sparrow", "household": "H-B", "entered": 20},
+        {"application": "C", "garden": "Sparrow", "household": "H-C", "entered": 30}
+      ]
+    },
+    "expect": {
+      "accepted": [
+        {"application": "A", "revision": 1},
+        {"application": "B", "revision": 1},
+        {"application": "C", "revision": 1}
+      ]
+    }
+  },
+  {
+    "action": "match-round",
+    "data": {"garden": "Sparrow", "round": "r1", "now": 100},
+    "expect": {
+      "offered_applicants": ["A", "B", "C"],
+      "offered_plots": ["S3", "S2", "S1"]
+    }
+  },
+  {
+    "action": "respond",
+    "data": {"round": "r1", "application": "A", "now": 101, "accept": true},
+    "expect": {"state": "accepted", "plot": "S3"}
+  },
+  {
+    "action": "respond",
+    "data": {"round": "r1", "application": "B", "now": 101, "accept": true},
+    "expect": {"state": "accepted", "plot": "S2"}
+  },
+  {
+    "action": "respond",
+    "data": {"round": "r1", "application": "C", "now": 101, "accept": true},
+    "expect": {"state": "accepted", "plot": "S1"}
+  },
+  {
+    "action": "swap-consent",
+    "data": {
+      "application": "A",
+      "now": 110,
+      "targets": ["S2"]
+    },
+    "expect": {
+      "targets": ["S2"],
+      "valid_targets": ["S2"]
+    }
+  },
+  {
+    "action": "swap-consent",
+    "data": {
+      "application": "B",
+      "now": 111,
+      "targets": ["S3"]
+    },
+    "expect": {
+      "targets": ["S3"],
+      "valid_targets": ["S3"]
+    }
+  },
+  {
+    "action": "swap-consent",
+    "data": {
+      "application": "C",
+      "now": 112,
+      "targets": ["S3"]
+    },
+    "expect": {
+      "targets": ["S3"],
+      "valid_targets": ["S3"]
+    }
+  },
+  {
+    "action": "swap-plan",
+    "data": {"garden": "Sparrow"},
+    "expect": {
+      "households": 2,
+      "cycle_count": 1,
+      "swapped_applicants": ["A", "B"]
+    }
+  },
+  {
+    "action": "swap-settle",
+    "data": {
+      "settlement": "settle-1",
+      "garden": "Sparrow",
+      "now": 120
+    },
+    "expect": {
+      "swapped": ["A", "B"],
+      "unchanged": ["C"],
+      "households": 2,
+      "cycle_count": 1
+    }
+  },
+  {
+    "action": "swap-settle",
+    "data": {
+      "settlement": "settle-1",
+      "garden": "Sparrow",
+      "now": 130
+    },
+    "expect": {
+      "swapped": ["A", "B"],
+      "households": 2
+    }
+  },
+  {
+    "action": "swap-settle",
+    "data": {"settlement": "settle-1"},
+    "expect": {
+      "stored": true,
+      "households": 2,
+      "settlement": "settle-1"
+    }
+  },
+  {
+    "action": "swap-credential",
+    "data": {"credential": "swap-254df302da335014cd2f6edf"},
+    "expect": {
+      "settlement": "settle-1",
+      "applicant": "A",
+      "plot": "S2",
+      "prior_plot": "S3"
+    }
+  },
+  {
+    "action": "swap-settlements",
+    "data": {"garden": "Sparrow"},
+    "expect": {
+      "settlements": [
+        {"settlement_id": "settle-1", "garden": "Sparrow", "at": 120,
+         "households": 2, "cycles": 1}
+      ]
+    }
+  },
+  {
+    "action": "withdraw",
+    "data": {
+      "application": "A",
+      "credential": "swap-254df302da335014cd2f6edf",
+      "now": 140
+    },
+    "expect": {"state": "withdrawn"}
+  }
+]
